@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Money Exchange Simulation</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .simulation-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .controls-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .control-group label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .control-group input, .control-group select {
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .control-group input:focus, .control-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #495057;
+            border: 2px solid #e1e5e9;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+            transform: translateY(-1px);
+        }
+
+        .stats {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stats h3 {
+            margin-bottom: 15px;
+            color: #495057;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding: 8px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin-bottom: 20px;
+        }
+
+        .explanation {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .explanation h2 {
+            color: #495057;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .explanation p {
+            margin-bottom: 15px;
+            color: #6c757d;
+        }
+
+        .math-note {
+            background: linear-gradient(135deg, #ffeaa7, #fab1a0);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border-left: 5px solid #e17055;
+        }
+
+        .link-box {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .link-box a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .link-box a:hover {
+            text-decoration: underline;
+        }
+
+        .wealth-bars {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(8px, 1fr));
+            gap: 2px;
+            height: 200px;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            align-items: end;
+        }
+
+        .wealth-bar {
+            background: linear-gradient(to top, #667eea, #764ba2);
+            min-height: 2px;
+            border-radius: 2px 2px 0 0;
+            transition: all 0.3s ease;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Random Money Exchange</h1>
+            <p>Exploring how wealth inequality emerges from perfectly fair and random processes</p>
+        </div>
+
+        <div class="main-content">
+            <div class="simulation-panel">
+                <div class="chart-container">
+                    <canvas id="distributionChart"></canvas>
+                </div>
+                
+                <h3>Individual Wealth Visualization</h3>
+                <div class="wealth-bars" id="wealthBars"></div>
+            </div>
+
+            <div class="controls-panel">
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="numPeople">Number of People</label>
+                        <select id="numPeople">
+                            <option value="50">50 people</option>
+                            <option value="100" selected>100 people</option>
+                            <option value="200">200 people</option>
+                        </select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="initialMoney">Initial Money per Person ($)</label>
+                        <input type="number" id="initialMoney" value="100" min="1" max="1000">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="speed">Simulation Speed</label>
+                        <input type="range" id="speed" min="1" max="100" value="50">
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button id="startBtn" class="btn-primary">Start</button>
+                    <button id="pauseBtn" class="btn-secondary">Pause</button>
+                    <button id="resetBtn" class="btn-secondary">Reset</button>
+                </div>
+
+                <div class="stats">
+                    <h3>Statistics</h3>
+                    <div class="stat-item">
+                        <span>Rounds:</span>
+                        <span class="stat-value" id="rounds">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>Richest Person:</span>
+                        <span class="stat-value" id="maxWealth">$100</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>People with $0:</span>
+                        <span class="stat-value" id="broke">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>Gini Coefficient:</span>
+                        <span class="stat-value" id="gini">0.00</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>Top 10% hold:</span>
+                        <span class="stat-value" id="top10">10%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="explanation">
+            <h2>🤔 Why Does Inequality Emerge?</h2>
+            <p>
+                This simulation demonstrates a counterintuitive phenomenon: even when money is exchanged completely randomly and fairly, 
+                wealth inequality inevitably emerges and persists over time.
+            </p>
+            <p>
+                <strong>The Process:</strong> Each round, every person who has money gives $1 to a randomly chosen other person. 
+                This process is completely fair—no one has an advantage, and every transaction is random.
+            </p>
+            
+            <div class="math-note">
+                <strong>Mathematical Insight:</strong> The system is a random walk on a graph where each state represents a possible 
+                distribution of money. In the long run, we're equally likely to see extreme inequality (one person with $9,901, 
+                everyone else with $1) as we are to see perfect equality ($100 each).
+            </div>
+            
+            <p>
+                <strong>Key Observations:</strong>
+            </p>
+            <ul style="margin-left: 20px; margin-bottom: 15px;">
+                <li>Wealth inequality appears quickly and persists</li>
+                <li>Individual fortunes fluctuate, but the overall inequality remains</li>
+                <li>It's highly likely someone will be nearly broke at any given time</li>
+                <li>The richest person typically holds around N×log(N) dollars (where N is the number of people)</li>
+            </ul>
+            
+            <p>
+                This challenges our intuitions about fairness and demonstrates how random processes can generate 
+                structured, persistent inequality even without any inherent bias or advantage.
+            </p>
+        </div>
+
+        <div class="link-box">
+            <p>Read the original mathematical analysis:</p>
+            <a href="https://quomodocumque.wordpress.com/2017/06/27/when-random-people-give-money-to-random-other-people/" target="_blank">
+                📖 "When random people give money to random other people" by Jordan Ellenberg
+            </a>
+        </div>
+    </div>
+
+    <script>
+        class MoneySimulation {
+            constructor() {
+                this.people = [];
+                this.numPeople = 100;
+                this.initialMoney = 100;
+                this.rounds = 0;
+                this.isRunning = false;
+                this.intervalId = null;
+                this.speed = 50;
+                
+                this.initializeChart();
+                this.reset();
+                this.setupEventListeners();
+            }
+            
+            initializeChart() {
+                const ctx = document.getElementById('distributionChart').getContext('2d');
+                this.chart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: [],
+                        datasets: [{
+                            label: 'Number of People',
+                            data: [],
+                            backgroundColor: 'rgba(102, 126, 234, 0.7)',
+                            borderColor: 'rgba(102, 126, 234, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Wealth Distribution'
+                            }
+                        },
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Wealth ($)'
+                                }
+                            },
+                            y: {
+                                title: {
+                                    display: true,
+                                    text: 'Number of People'
+                                },
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+            
+            setupEventListeners() {
+                document.getElementById('startBtn').addEventListener('click', () => this.start());
+                document.getElementById('pauseBtn').addEventListener('click', () => this.pause());
+                document.getElementById('resetBtn').addEventListener('click', () => this.reset());
+                
+                document.getElementById('numPeople').addEventListener('change', (e) => {
+                    this.numPeople = parseInt(e.target.value);
+                    this.reset();
+                });
+                
+                document.getElementById('initialMoney').addEventListener('change', (e) => {
+                    this.initialMoney = parseInt(e.target.value);
+                    this.reset();
+                });
+                
+                document.getElementById('speed').addEventListener('input', (e) => {
+                    this.speed = parseInt(e.target.value);
+                    if (this.isRunning) {
+                        this.pause();
+                        this.start();
+                    }
+                });
+            }
+            
+            reset() {
+                this.pause();
+                this.rounds = 0;
+                this.people = Array(this.numPeople).fill(this.initialMoney);
+                this.updateDisplay();
+            }
+            
+            start() {
+                if (this.isRunning) return;
+                this.isRunning = true;
+                
+                const interval = Math.max(1, 101 - this.speed);
+                this.intervalId = setInterval(() => {
+                    this.simulateRound();
+                    this.updateDisplay();
+                }, interval);
+                
+                document.getElementById('startBtn').textContent = 'Running...';
+                document.getElementById('startBtn').disabled = true;
+            }
+            
+            pause() {
+                if (!this.isRunning) return;
+                this.isRunning = false;
+                
+                if (this.intervalId) {
+                    clearInterval(this.intervalId);
+                    this.intervalId = null;
+                }
+                
+                document.getElementById('startBtn').textContent = 'Start';
+                document.getElementById('startBtn').disabled = false;
+            }
+            
+            simulateRound() {
+                const newPeople = [...this.people];
+                
+                for (let i = 0; i < this.numPeople; i++) {
+                    if (this.people[i] > 0) {
+                        // This person gives $1 to a random other person
+                        const recipient = Math.floor(Math.random() * this.numPeople);
+                        newPeople[i]--;
+                        newPeople[recipient]++;
+                    }
+                }
+                
+                this.people = newPeople;
+                this.rounds++;
+            }
+            
+            updateDisplay() {
+                // Update statistics
+                document.getElementById('rounds').textContent = this.rounds.toLocaleString();
+                document.getElementById('maxWealth').textContent = '$' + Math.max(...this.people).toLocaleString();
+                document.getElementById('broke').textContent = this.people.filter(money => money === 0).length;
+                
+                // Calculate Gini coefficient
+                const gini = this.calculateGini();
+                document.getElementById('gini').textContent = gini.toFixed(3);
+                
+                // Calculate top 10% wealth share
+                const top10Share = this.calculateTop10Share();
+                document.getElementById('top10').textContent = (top10Share * 100).toFixed(1) + '%';
+                
+                // Update chart
+                this.updateChart();
+                
+                // Update wealth bars
+                this.updateWealthBars();
+            }
+            
+            calculateGini() {
+                const sorted = [...this.people].sort((a, b) => a - b);
+                const n = sorted.length;
+                const total = sorted.reduce((sum, x) => sum + x, 0);
+                
+                if (total === 0) return 0;
+                
+                let sum = 0;
+                for (let i = 0; i < n; i++) {
+                    sum += (2 * (i + 1) - n - 1) * sorted[i];
+                }
+                
+                return sum / (n * total);
+            }
+            
+            calculateTop10Share() {
+                const sorted = [...this.people].sort((a, b) => b - a);
+                const top10Count = Math.ceil(this.numPeople * 0.1);
+                const top10Wealth = sorted.slice(0, top10Count).reduce((sum, x) => sum + x, 0);
+                const totalWealth = sorted.reduce((sum, x) => sum + x, 0);
+                
+                return totalWealth > 0 ? top10Wealth / totalWealth : 0;
+            }
+            
+            updateChart() {
+                // Create histogram
+                const maxWealth = Math.max(...this.people);
+                const minWealth = Math.min(...this.people);
+                const range = maxWealth - minWealth;
+                const binCount = Math.min(20, range + 1);
+                const binSize = Math.max(1, Math.ceil(range / binCount));
+                
+                const bins = Array(binCount).fill(0);
+                const labels = [];
+                
+                for (let i = 0; i < binCount; i++) {
+                    const binStart = minWealth + i * binSize;
+                    const binEnd = binStart + binSize - 1;
+                    labels.push(`$${binStart}${binSize > 1 ? `-$${binEnd}` : ''}`);
+                }
+                
+                this.people.forEach(money => {
+                    const binIndex = Math.min(binCount - 1, Math.floor((money - minWealth) / binSize));
+                    bins[binIndex]++;
+                });
+                
+                this.chart.data.labels = labels;
+                this.chart.data.datasets[0].data = bins;
+                this.chart.update('none');
+            }
+            
+            updateWealthBars() {
+                const container = document.getElementById('wealthBars');
+                const maxWealth = Math.max(...this.people);
+                
+                container.innerHTML = '';
+                
+                this.people.forEach(wealth => {
+                    const bar = document.createElement('div');
+                    bar.className = 'wealth-bar';
+                    const height = maxWealth > 0 ? (wealth / maxWealth) * 100 : 0;
+                    bar.style.height = `${height}%`;
+                    bar.title = `$${wealth}`;
+                    container.appendChild(bar);
+                });
+            }
+        }
+        
+        // Initialize simulation when page loads
+        window.addEventListener('DOMContentLoaded', () => {
+            new MoneySimulation();
+        });
+    </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
+
